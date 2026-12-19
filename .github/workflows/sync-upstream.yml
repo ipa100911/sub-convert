@@ -1,0 +1,23 @@
+name: Sync upstream
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync branches from upstream
+        run: |
+          git remote add upstream https://github.com/jwyGithub/sub-convert.git
+          git fetch upstream
+          for b in main release v1; do
+            git checkout -B $b origin/$b
+            git merge --ff-only upstream/$b || echo "skip $b: not fast-forward"
+            git push origin $b
+          done
